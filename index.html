@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="まるがおか" />
+  <meta name="theme-color" content="#7ec6ff" />
+  <title>まるがおかの ぼうけん</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icon-512.png" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="stage-wrap">
+      <canvas id="game" width="1280" height="720"></canvas>
+
+      <!-- Top-left adult-only long-press reset (Title screen only) -->
+      <button id="btn-reset" class="icon-btn hold-btn hidden" aria-label="さいしょから（ながおし）" title="おとな用：3びょう長押しでリセット">
+        <svg class="hold-ring" viewBox="0 0 56 56">
+          <circle class="hold-ring-bar" cx="28" cy="28" r="24" />
+        </svg>
+        <svg viewBox="0 0 48 48" width="24" height="24">
+          <path d="M13 24 A11 11 0 1 1 16 32" fill="none" stroke="#3a281c" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M9 19 L13 26 L20 22" fill="none" stroke="#3a281c" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button id="btn-rest" class="icon-btn hold-btn hidden" aria-label="ひとやすみタイマー（ながおし）" title="おとな用：ながおしで 10ぷん / 15ぷん">
+        <svg class="hold-ring" viewBox="0 0 56 56">
+          <circle class="hold-ring-bar" cx="28" cy="28" r="24" />
+        </svg>
+        <span id="rest-label">やすみ</span>
+      </button>
+
+      <!-- Top-right quick icon controls -->
+      <div id="top-actions">
+        <button id="btn-zukan" class="icon-btn hidden" aria-label="のりものずかん" title="のりものずかん">
+          <svg viewBox="0 0 48 48" width="28" height="28">
+            <rect x="8" y="9" width="32" height="30" rx="5" fill="#ffd95a" stroke="#3a281c" stroke-width="3.2"/>
+            <line x1="24" y1="9" x2="24" y2="39" stroke="#3a281c" stroke-width="2.8"/>
+            <circle cx="16" cy="22" r="4" fill="#ff6b6b" stroke="#3a281c" stroke-width="2"/>
+            <path d="M29 18 H35 M29 24 H35 M29 30 H34" stroke="#3a281c" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="btn-map" class="icon-btn hold-btn hidden" aria-label="マップへもどる（すこしながおし）" title="すこし長押しでマップへもどる">
+          <svg class="hold-ring" viewBox="0 0 56 56">
+            <circle class="hold-ring-bar" cx="28" cy="28" r="24" />
+          </svg>
+          <svg viewBox="0 0 48 48" width="26" height="26">
+            <path d="M8 14 L19 10 L29 14 L40 10 L40 34 L29 38 L19 34 L8 38 Z" fill="#fff3c4" stroke="#3a281c" stroke-width="3.2" stroke-linejoin="round"/>
+            <line x1="19" y1="10" x2="19" y2="34" stroke="#3a281c" stroke-width="2.6"/>
+            <line x1="29" y1="14" x2="29" y2="38" stroke="#3a281c" stroke-width="2.6"/>
+          </svg>
+        </button>
+        <button id="btn-sound" class="icon-btn" aria-label="おとのオンオフ" title="おとのオンオフ">
+          <svg id="icon-sound-on" viewBox="0 0 48 48" width="26" height="26">
+            <path d="M9 18 H17 L27 10 V38 L17 30 H9 Z" fill="#ffcc42" stroke="#3a281c" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M33 16 C37 20 37 28 33 32" fill="none" stroke="#3a281c" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M38 11 C44 18 44 30 38 37" fill="none" stroke="#3a281c" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 48 48" width="26" height="26">
+            <path d="M9 18 H17 L27 10 V38 L17 30 H9 Z" fill="#d9cfc2" stroke="#3a281c" stroke-width="3.2" stroke-linejoin="round"/>
+            <line x1="33" y1="17" x2="43" y2="31" stroke="#c84b31" stroke-width="4" stroke-linecap="round"/>
+            <line x1="43" y1="17" x2="33" y2="31" stroke="#c84b31" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Touch controls mounted on #app so iPad 4:3 bottom margin holds buttons cleanly without blocking gameplay -->
+    <div id="touch-controls" class="hidden">
+      <div id="dpad-zone">
+        <div id="btn-down" class="ctrl-btn down-btn hidden" aria-label="したへはいる">
+          <svg viewBox="0 0 48 48" width="36" height="36">
+            <path d="M10 17 L24 34 L38 17 Z" fill="#ffffff" stroke="#3a281c" stroke-width="3.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="dpad-row">
+          <div id="btn-left" class="ctrl-btn dir-btn" aria-label="ひだり">
+            <svg viewBox="0 0 48 48" width="42" height="42">
+              <path d="M31 10 L14 24 L31 38 Z" fill="#3a281c" stroke="#3a281c" stroke-width="4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div id="btn-right" class="ctrl-btn dir-btn" aria-label="みぎ">
+            <svg viewBox="0 0 48 48" width="42" height="42">
+              <path d="M17 10 L34 24 L17 38 Z" fill="#3a281c" stroke="#3a281c" stroke-width="4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div id="action-zone">
+        <div id="btn-jump" class="ctrl-btn jump-btn" aria-label="ジャンプ">
+          <svg id="icon-jump-up" viewBox="0 0 48 48" width="48" height="48">
+            <path d="M10 31 L24 13 L38 31 Z" fill="#ffffff" stroke="#3a281c" stroke-width="3.8" stroke-linejoin="round"/>
+          </svg>
+          <svg id="icon-jump-double" class="hidden" viewBox="0 0 48 48" width="52" height="52">
+            <path d="M11 24 L24 10 L37 24 Z" fill="#fff59d" stroke="#3a281c" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M11 38 L24 24 L37 38 Z" fill="#ffffff" stroke="#3a281c" stroke-width="3.5" stroke-linejoin="round"/>
+          </svg>
+          <span id="jump-enter-wrap" class="hidden">
+            <svg viewBox="0 0 48 48" width="34" height="34">
+              <path d="M14 9 L37 24 L14 39 Z" fill="#ffffff" stroke="#3a281c" stroke-width="3.5" stroke-linejoin="round"/>
+            </svg>
+            <span id="jump-label">あそぶ</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portrait rotation helper (covers phones AND iPads up to 1024px wide) -->
+    <div id="rotate-hint" class="hidden">
+      <div class="rotate-card">
+        <div class="rotate-icon">📱↻</div>
+        <p>よこむきにすると<br/>あそびやすいよ！</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

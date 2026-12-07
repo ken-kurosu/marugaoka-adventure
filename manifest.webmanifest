@@ -1,0 +1,17 @@
+{
+  "name": "まるがおかの ぼうけん",
+  "short_name": "まるがおか",
+  "description": "ポコとのりもので走って跳んで、ガレージやずかんを集める、3さいから遊べる2Dぼうけんゲーム",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#7ec6ff",
+  "theme_color": "#7ec6ff",
+  "icons": [
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

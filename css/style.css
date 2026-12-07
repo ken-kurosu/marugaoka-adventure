@@ -1,0 +1,358 @@
+:root {
+  --ink: #3a281c;
+  --cream: rgba(255, 250, 238, 0.9);
+  --cream-solid: #fffaee;
+  --gold: #ffcc42;
+  --orange: #ff8c3a;
+  --green: #4fb848;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #74c4ff 0%, #9cd8ff 52%, #7bb95a 58%, #5e9641 100%);
+  font-family: "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "Rounded Mplus 1c", system-ui, sans-serif;
+  touch-action: none;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* On 4:3 iPads, push the 16:9 stage slightly upward so the bottom margin becomes a clean controller dock */
+@media (max-aspect-ratio: 15/10) and (orientation: landscape) {
+  #app {
+    align-items: flex-start;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+}
+
+#stage-wrap {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(32, 54, 78, 0.28);
+  background: #7ec6ff;
+}
+
+@media (max-width: 1180px) and (pointer: coarse) {
+  #stage-wrap {
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Top-left adult reset button */
+#btn-reset {
+  position: absolute;
+  top: 2.5%;
+  left: 2%;
+  z-index: 20;
+  opacity: 0.72;
+}
+
+#btn-reset:active, #btn-reset.holding {
+  opacity: 1;
+}
+
+#btn-rest {
+  position: absolute;
+  top: calc(2.5% + 70px);
+  left: 2%;
+  z-index: 20;
+  width: auto;
+  min-width: 104px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 24px;
+  opacity: 0.82;
+  font: 800 18px "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+  color: var(--ink);
+}
+
+#btn-rest:active, #btn-rest.holding {
+  opacity: 1;
+}
+
+/* Top-right controls */
+#top-actions {
+  position: absolute;
+  top: 2.5%;
+  right: 2%;
+  display: flex;
+  gap: 10px;
+  z-index: 20;
+}
+
+.icon-btn {
+  position: relative;
+  width: clamp(44px, 5vw, 58px);
+  height: clamp(44px, 5vw, 58px);
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(58, 40, 28, 0.35);
+  transition: transform 0.08s ease;
+}
+
+.icon-btn:active {
+  transform: translateY(3px) scale(0.95);
+  box-shadow: 0 1px 0 rgba(58, 40, 28, 0.35);
+}
+
+/* Hold-to-confirm progress ring */
+.hold-ring {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.hold-ring-bar {
+  fill: none;
+  stroke: #ff8c3a;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+}
+
+/* Touch controls overlay (mounted on #app so iPad 4:3 uses the lower dock space!) */
+#touch-controls {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+}
+
+#dpad-zone {
+  position: absolute;
+  left: max(22px, 2.6vw, env(safe-area-inset-left));
+  bottom: max(18px, 3.2dvh, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.dpad-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 26px);
+}
+
+#action-zone {
+  position: absolute;
+  right: max(24px, 3vw, env(safe-area-inset-right));
+  bottom: max(18px, 3.2dvh, env(safe-area-inset-bottom));
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.ctrl-btn {
+  border-radius: 50%;
+  border: 5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 0 rgba(58, 40, 28, 0.34);
+  transition: transform 0.06s ease, background-color 0.1s ease;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.dir-btn {
+  width: clamp(74px, 9.5vw, 106px);
+  height: clamp(74px, 9.5vw, 106px);
+  background: rgba(255, 250, 238, 0.8);
+}
+
+.dir-btn.active {
+  transform: translateY(5px) scale(0.94);
+  background: #ffe07d;
+  box-shadow: 0 2px 0 rgba(58, 40, 28, 0.36);
+}
+
+.down-btn {
+  width: clamp(62px, 7.6vw, 84px);
+  height: clamp(62px, 7.6vw, 84px);
+  background: rgba(79, 184, 72, 0.94);
+  animation: pulse-pop 0.9s infinite ease-in-out;
+}
+
+.down-btn.active {
+  transform: translateY(4px) scale(0.94);
+}
+
+.jump-btn {
+  width: clamp(86px, 11vw, 120px);
+  height: clamp(86px, 11vw, 120px);
+  background: linear-gradient(180deg, rgba(255, 194, 72, 0.92) 0%, rgba(255, 140, 58, 0.92) 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: clamp(16px, 2vw, 22px);
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.jump-btn.enter-mode {
+  background: linear-gradient(180deg, #6fd966 0%, #3ca646 100%);
+  animation: pulse-pop 0.95s infinite ease-in-out;
+}
+
+.jump-btn.double-ready {
+  background: linear-gradient(180deg, #ffe45e 0%, #ff6b35 100%);
+  box-shadow: 0 0 0 6px rgba(255, 228, 94, 0.55), 0 6px 0 rgba(58, 40, 28, 0.34);
+}
+
+#jump-enter-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  line-height: 1;
+}
+
+.jump-btn.active {
+  transform: translateY(6px) scale(0.93);
+  box-shadow: 0 2px 0 rgba(58, 40, 28, 0.36);
+}
+
+@keyframes pulse-pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* Portrait rotate hint (phones & iPads up to 1024px) */
+#rotate-hint {
+  position: fixed;
+  inset: 0;
+  background: rgba(58, 40, 28, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.rotate-card {
+  background: var(--cream-solid);
+  border: 5px solid var(--ink);
+  border-radius: 28px;
+  padding: 26px 38px;
+  text-align: center;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+
+.rotate-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+@media (orientation: portrait) and (max-width: 1024px) {
+  #rotate-hint {
+    display: flex !important;
+  }
+}
+
+/* iPhone landscape compact handheld tuning (Switch-like left/right thumb margins) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-width: 3px;
+  }
+  .icon-btn svg:not(.hold-ring) {
+    width: 20px;
+    height: 20px;
+  }
+  #dpad-zone {
+    left: max(14px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  #action-zone {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .dpad-row {
+    gap: 12px;
+  }
+  .ctrl-btn {
+    border-width: 4px;
+    box-shadow: 0 4px 0 rgba(58, 40, 28, 0.34);
+  }
+  .dir-btn {
+    width: 64px;
+    height: 64px;
+    background: rgba(255, 250, 238, 0.72);
+  }
+  .dir-btn svg {
+    width: 32px;
+    height: 32px;
+  }
+  .down-btn {
+    width: 52px;
+    height: 52px;
+  }
+  .down-btn svg {
+    width: 28px;
+    height: 28px;
+  }
+  .jump-btn {
+    width: 76px;
+    height: 76px;
+    font-size: 13px;
+  }
+  .jump-btn svg {
+    width: 38px;
+    height: 38px;
+  }
+  #jump-enter-wrap svg {
+    width: 26px;
+    height: 26px;
+  }
+}
